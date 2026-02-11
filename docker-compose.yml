@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  apipostgresdb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: apipostgresdb:${TAG:-latest}
+    container_name: apipostgresdb
+    ports:
+      - "8030:8030" # host:container
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8030"
+      ConnectionStrings__Postgres_Prod: "Host=192.168.10.81;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Postgres_Test: "Host=192.168.10.81;Port=5433;Database=Pipsa;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      DatabaseConfig__UseTestDatabase: ${USE_TEST_DB:-false}
+    restart: unless-stopped
